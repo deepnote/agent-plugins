@@ -2,7 +2,7 @@
 
 Use Deepnote from Codex, Claude Code, or other AI agents. This repo serves all Deepnote agent plugins.
 
-The plugin connects the agent to the hosted Deepnote MCP server at `https://deepnote.com/mcp` and ships skills that teach it how to work with Deepnote workspaces, projects, notebooks, integrations, apps, docs, and notebook runs.
+The plugin connects the agent to the hosted Deepnote MCP server at `https://deepnote.com/mcp` and ships skills that teach it how to work with Deepnote workspaces, projects, notebooks, integrations, apps, docs, notebook runs, and schedules.
 
 ## Install
 
@@ -47,6 +47,7 @@ Through the hosted MCP server the agent can:
 - Create, attach, and detach integrations, inspect cached table structure, and map integration usage
 - Read and write small text files in a project, copy files between projects, delete files, and generate canonical project or notebook URLs
 - Start notebook runs, optionally with input values or on a chosen machine type, and read run history, status, errors, and snapshot output
+- List, add, update, and remove recurring notebook schedules with their own timing, names, and input values
 - Choose a project's environment (Docker image), check whether its machine is running and how big it is, start, stop, or restart it, and change its machine type or idle shutdown
 - Read Deepnote docs
 - Build data apps and Streamlit apps, each in a project of its own
@@ -70,6 +71,8 @@ In Claude Code and Codex the agent can also preview a data app's page locally ag
 - `Build a data app that shows weekly signups by country.`
 - `Build a Streamlit app for exploring sales by region.`
 - `Copy utils/helpers.py from this project into my Sales Analysis project.`
+- `List the schedules for this Deepnote notebook.`
+- `Schedule this notebook every weekday at 09:00 Europe/Prague.`
 - `Look up the Deepnote docs for scheduled notebooks.`
 
 ## Local `.deepnote` files

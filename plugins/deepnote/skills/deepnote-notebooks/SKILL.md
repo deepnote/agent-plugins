@@ -5,7 +5,7 @@ description: "Use when reading or reviewing Deepnote notebooks, creating or dele
 
 # Deepnote Notebooks
 
-Tool arguments are defined in `deepnote-mcp`. Running a notebook is `deepnote-runs`. Links follow `deepnote-links`.
+Tool arguments are defined in `deepnote-mcp`. Running or scheduling a notebook is `deepnote-runs`. Links follow `deepnote-links`.
 
 ## Inspection Workflow
 
@@ -16,7 +16,7 @@ Tool arguments are defined in `deepnote-mcp`. Running a notebook is `deepnote-ru
 5. Call `get_block` when one block's `metadata` (input configuration, callout color, todo state) or its current output in the editor matters; `get_notebook` returns neither. Pass `includeOutputs: true` for the output, and `fullOutputs: true` only when the user needs a long output whole.
 6. When SQL connection usage matters, confirm it with `get_block`, `list_integrations`, and the integration usage tools in `deepnote-workspace` instead of inferring from names; use `get_integration` for cached table and column context.
 7. Ground reviews and explanations in specific notebook or block names and IDs when useful.
-8. For recent, failed, or historical runs, use `deepnote-runs`.
+8. For recent, failed, or historical runs, or details of a notebook's schedules, use `deepnote-runs`.
 
 ## Inspection Output
 

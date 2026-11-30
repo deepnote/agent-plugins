@@ -1,11 +1,11 @@
 # Deepnote
 
-Work with your Deepnote workspace from Claude. Search projects, read and edit notebooks, run them and read the results, manage integrations and project machines, and build data apps and Streamlit apps.
+Work with your Deepnote workspace from Claude. Search projects, read and edit notebooks, run them and read the results, manage notebook schedules, integrations, and project machines, and build data apps and Streamlit apps.
 
 ## What the plugin includes
 
 - A connection to the hosted Deepnote MCP server at `https://deepnote.com/mcp`. You sign in with your Deepnote account through OAuth, and Claude can only see and change what your account already has access to.
-- Seven skills that teach Claude how to use the server well: shared rules and the tool catalogue, workspace and project inspection, notebooks and blocks, notebook runs and machines, project and notebook links, data apps, and Streamlit apps.
+- Seven skills that teach Claude how to use the server well: shared rules and the tool catalogue, workspace and project inspection, notebooks and blocks, notebook runs and schedules (including machines), project and notebook links, data apps, and Streamlit apps.
 
 If you already added the Deepnote connector in Claude, the plugin uses the same server, so you see one set of Deepnote tools.
 
@@ -29,6 +29,7 @@ Then run `/mcp`, choose the Deepnote server, and sign in.
 - Search my Deepnote workspace for customer retention notebooks.
 - Inspect this Deepnote notebook and summarize it.
 - Run this Deepnote notebook with customer_name set to Acme.
+- List this notebook's schedules and when they run.
 - Show me where this Deepnote integration is used.
 - Build a data app that shows weekly signups by country.
 
