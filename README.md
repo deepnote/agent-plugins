@@ -46,7 +46,7 @@ Through the hosted MCP server the agent can:
 - Create and delete projects, notebooks, and blocks; rename or duplicate notebooks; and update or reorder blocks
 - Create, attach, and detach integrations, inspect cached table structure, and map integration usage
 - Read and write small text files in a project, copy files between projects, delete files, and generate canonical project or notebook URLs
-- Start notebook runs, optionally with input values or on a chosen machine type, and read run history, status, errors, and snapshot output
+- Start notebook runs, optionally with input values or on a chosen machine type; read run history, status, errors, and snapshot output; and page through DataFrames that notebooks stored by name
 - List, add, update, and remove recurring notebook schedules with their own timing, names, and input values
 - Choose a project's environment (Docker image), check whether its machine is running and how big it is, start, stop, or restart it, and change its machine type or idle shutdown
 - Read Deepnote docs
