@@ -1,6 +1,6 @@
 ---
 name: deepnote-runs
-description: Use when running a Deepnote notebook, passing run input values, checking run status, listing or auditing run history, debugging a failed or stuck run, reading run snapshot outputs, or listing, creating, updating, or deleting recurring notebook schedules through the Deepnote MCP server.
+description: Use when running a Deepnote notebook, passing run input values, checking run status, listing or auditing run history, debugging a failed or stuck run, reading run snapshot outputs, reading DataFrames that notebook code stored by name, or listing, creating, updating, or deleting recurring notebook schedules through the Deepnote MCP server.
 ---
 
 # Deepnote Runs And Schedules
@@ -61,6 +61,16 @@ This is the single definition of how to handle `get_run` snapshots.
 - Request `snapshotDelivery: "inline"` only when the full snapshot or block source is needed, such as mapping references visible in the snapshot. Inline snapshots can be large and sensitive: summarize the relevant blocks, outputs, failures, or data shape instead of dumping raw content.
 - If the current tool schema does not expose `snapshotDelivery`, use the fields `get_run` returns as they are and do not invent `snapshotContent` or `snapshotDownloadUrl`.
 - `get_block` with `includeOutputs: true` returns a block's outputs as the live editor shows them, which live runs update and detached runs never do. Read a detached run's outputs from its snapshot, not from `get_block`.
+
+## Stored DataFrames
+
+Notebook code can store a pandas or polars DataFrame under a name with `store_dataframe(df, '<name>')` from `deepnote_toolkit.artifacts`, so data apps, Streamlit apps, and API callers can page through it without running the notebook. Each store replaces the frame stored before under that name.
+
+- Find the name in the notebook code with `get_notebook` or `get_block`, then read the frame with `get_project_dataframe`. Use it to check that a run stored the frame, or to see the columns and values that code reading it receives, such as a data app page.
+- Only runs that can write to the project store a frame: in a run with `detachedRunStorageMode: "readonly"`, `store_dataframe` stores nothing and returns `None`. A block that ends with `store_dataframe(...)` shows the stored frame's reference ID as its result in `get_run` with `snapshotDelivery: "blocks"`. When it matches the `referenceId` that `get_project_dataframe` returns, that run stored the current frame.
+- To answer a question about a large frame, such as a total, a count, or the top rows by a value, offer to compute the answer in notebook code and run it with `create_run` and `detachedRunStorageMode: "readonly"` rather than paging through its rows. That run recomputes the frame from current data, so the answer can differ from the stored frame, and `readonly` keeps it from replacing that frame. Otherwise read only the pages the user needs and summarize them, following Sensitive Outputs.
+- To read the whole frame, request `pageIndex` 0 to `pageCount - 1` with the same `pageSize`. When `referenceId` changes between pages, or a page below an earlier `pageCount` is out of range, a new frame replaced the stored one: start again at page 0.
+- An error can ask for a smaller `pageSize`, for a page over 64 KiB of JSON or one the server can't serve. When reading the whole frame, start again at page 0 with it, since pages of another size start at other rows. When the error says no `pageSize` fits, offer to compute a smaller result in notebook code instead, as above.
 
 ## Sensitive Outputs
 

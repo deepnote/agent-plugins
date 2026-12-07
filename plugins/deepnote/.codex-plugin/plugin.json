@@ -1,6 +1,6 @@
 {
   "name": "deepnote",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Search Deepnote workspaces, inspect and edit projects and notebooks, manage integrations and project machines, build data apps and Streamlit apps, generate links, read docs, run notebooks, and manage notebook schedules from ChatGPT and Codex.",
   "author": {
     "name": "Deepnote",
