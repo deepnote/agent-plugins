@@ -48,6 +48,7 @@ Through the hosted MCP server the agent can:
 - Read and write small text files in a project, copy files between projects, delete files, and generate canonical project or notebook URLs
 - Start notebook runs, optionally with input values or on a chosen machine type; read run history, status, errors, and snapshot output; and page through DataFrames that notebooks stored by name
 - List, add, update, and remove recurring notebook schedules with their own timing, names, and input values
+- Create projects with private outputs on, so each person sees only their own results, or give you a link to turn them on for an existing project
 - Choose a project's environment (Docker image), check whether its machine is running and how big it is, start, stop, or restart it, and change its machine type or idle shutdown
 - Read Deepnote docs
 - Build data apps and Streamlit apps, each in a project of its own

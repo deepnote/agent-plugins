@@ -46,7 +46,7 @@ A schedule is a recurring run configuration, not a run. Use the schedule tools, 
 5. Use `delete_schedule` only for the schedule the user wants removed. Deletion is not pausing; the deleted schedule cannot be restored, though a new one can be created. MCP cannot directly pause a schedule or turn output syncing back on. Do not substitute deletion for a request to pause.
 6. Report the schedule name (if any), ID, cron, timezone, next run (or pause reason), and whether its runs update notebook outputs. The API can return a computed `nextRunAt` even for a paused schedule; do not present it as an upcoming execution. A null next run means the stored timing cannot be resolved. Report only safe input summaries or input names, not secret values.
 
-New schedules do not update the notebook with their results. At most one schedule of a notebook can sync its outputs, never one with input overrides or in a project with private execution. Setting non-empty overrides stops syncing; removing them does not turn it back on. Output syncing and schedule notifications are configured in Deepnote.
+New schedules do not update the notebook with their results. At most one schedule of a notebook can sync its outputs, never one with input overrides or in a project with private outputs. Setting non-empty overrides stops syncing; removing them does not turn it back on. Output syncing and schedule notifications are configured in Deepnote.
 
 ## Run History
 
