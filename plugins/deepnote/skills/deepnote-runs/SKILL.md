@@ -1,9 +1,9 @@
 ---
 name: deepnote-runs
-description: Use when running a Deepnote notebook, passing run input values, checking run status, listing or auditing run history, debugging a failed or stuck run, or reading run snapshot outputs through the Deepnote MCP server.
+description: Use when running a Deepnote notebook, passing run input values, checking run status, listing or auditing run history, debugging a failed or stuck run, reading run snapshot outputs, reading DataFrames that notebook code stored by name, or listing, creating, updating, or deleting recurring notebook schedules through the Deepnote MCP server.
 ---
 
-# Deepnote Runs
+# Deepnote Runs And Schedules
 
 Tool arguments, pagination, and the capability boundary are defined in `deepnote-mcp`. Integration structure and usage are in `deepnote-workspace`.
 
@@ -35,6 +35,19 @@ Tool arguments, pagination, and the capability boundary are defined in `deepnote
 
 If the user gives a label instead of a name, map it to the closest input `name` only when the match is unambiguous; otherwise ask. An undefined input name or a mismatched value type makes Deepnote reject the run with a validation error. Run input values apply to that run only and never change the notebook's saved defaults.
 
+## Notebook Schedules
+
+A schedule is a recurring run configuration, not a run. Use the schedule tools, not `create_run`, to manage it.
+
+1. Resolve the notebook by name or ID, then call `list_schedules`. Use its returned schedule IDs to select the target for an update or deletion. For several same-named or unnamed schedules, disambiguate by timing, timezone, or ID.
+2. For creation or a change affecting future execution, read the notebook first and apply the execution risk check above. For input overrides, use the exact notebook input names and value types from Run Inputs. They do not change the saved notebook values.
+3. Use `create_schedule` only to add a schedule; it is not an upsert. Use a five-field cron expression and pass the user's intended IANA timezone, or explain that the default is UTC. If a matching schedule already exists, report it rather than creating a duplicate unless the user explicitly wants another. Creating or updating requires an eligible workspace plan and role and permission to schedule the notebook; runs more frequent than hourly require Enterprise. If the workspace allows only one schedule or does not support overrides, report a rejection rather than replacing an existing schedule or dropping inputs.
+4. Use `update_schedule` with the selected ID and only the requested fields. When changing one input override, merge the new value into the existing `inputs` map from `list_schedules`, then send the whole map. Omit `inputs` when unchanged. Any update resumes a paused schedule and transfers ownership to the caller, so future runs execute as the caller. If the schedule is paused and the user has not explicitly asked to resume it, explain both effects and confirm before updating. If `updatesNotebook` is true and the update sets non-empty `inputs`, explain that output syncing will stop and confirm unless the user has already asked to disable it. Avoid unchanged updates unless the user wants to resume the schedule or take ownership.
+5. Use `delete_schedule` only for the schedule the user wants removed. Deletion is not pausing; the deleted schedule cannot be restored, though a new one can be created. MCP cannot directly pause a schedule or turn output syncing back on. Do not substitute deletion for a request to pause.
+6. Report the schedule name (if any), ID, cron, timezone, next run (or pause reason), and whether its runs update notebook outputs. The API can return a computed `nextRunAt` even for a paused schedule; do not present it as an upcoming execution. A null next run means the stored timing cannot be resolved. Report only safe input summaries or input names, not secret values.
+
+New schedules do not update the notebook with their results. At most one schedule of a notebook can sync its outputs, never one with input overrides or in a project with private outputs. Setting non-empty overrides stops syncing; removing them does not turn it back on. Output syncing and schedule notifications are configured in Deepnote.
+
 ## Run History
 
 Use `list_notebook_runs` for recent runs, failed runs, run history, or anything older than the latest run metadata in `get_notebook`. For short requests, keep the default page size; for audits, page through all results. Use `get_run` only after selecting a specific run that needs detail. For "why did the last run fail?" without a run ID, list recent runs, pick the newest failed run, then call `get_run` for it.
@@ -48,6 +61,16 @@ This is the single definition of how to handle `get_run` snapshots.
 - Request `snapshotDelivery: "inline"` only when the full snapshot or block source is needed, such as mapping references visible in the snapshot. Inline snapshots can be large and sensitive: summarize the relevant blocks, outputs, failures, or data shape instead of dumping raw content.
 - If the current tool schema does not expose `snapshotDelivery`, use the fields `get_run` returns as they are and do not invent `snapshotContent` or `snapshotDownloadUrl`.
 - `get_block` with `includeOutputs: true` returns a block's outputs as the live editor shows them, which live runs update and detached runs never do. Read a detached run's outputs from its snapshot, not from `get_block`.
+
+## Stored DataFrames
+
+Notebook code can store a pandas or polars DataFrame under a name with `store_dataframe(df, '<name>')` from `deepnote_toolkit.artifacts`, so data apps, Streamlit apps, and API callers can page through it without running the notebook. Each store replaces the frame stored before under that name.
+
+- Find the name in the notebook code with `get_notebook` or `get_block`, then read the frame with `get_project_dataframe`. Use it to check that a run stored the frame, or to see the columns and values that code reading it receives, such as a data app page.
+- Only runs that can write to the project store a frame: in a run with `detachedRunStorageMode: "readonly"`, `store_dataframe` stores nothing and returns `None`. A block that ends with `store_dataframe(...)` shows the stored frame's reference ID as its result in `get_run` with `snapshotDelivery: "blocks"`. When it matches the `referenceId` that `get_project_dataframe` returns, that run stored the current frame.
+- To answer a question about a large frame, such as a total, a count, or the top rows by a value, offer to compute the answer in notebook code and run it with `create_run` and `detachedRunStorageMode: "readonly"` rather than paging through its rows. That run recomputes the frame from current data, so the answer can differ from the stored frame, and `readonly` keeps it from replacing that frame. Otherwise read only the pages the user needs and summarize them, following Sensitive Outputs.
+- To read the whole frame, request `pageIndex` 0 to `pageCount - 1` with the same `pageSize`. When `referenceId` changes between pages, or a page below an earlier `pageCount` is out of range, a new frame replaced the stored one: start again at page 0.
+- An error can ask for a smaller `pageSize`, for a page over 64 KiB of JSON or one the server can't serve. When reading the whole frame, start again at page 0 with it, since pages of another size start at other rows. When the error says no `pageSize` fits, offer to compute a smaller result in notebook code instead, as above.
 
 ## Sensitive Outputs
 

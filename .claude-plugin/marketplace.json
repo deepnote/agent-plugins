@@ -5,13 +5,13 @@
     "url": "https://deepnote.com"
   },
   "metadata": {
-    "description": "Deepnote plugin for Claude Code: hosted Deepnote MCP server plus skills for workspace search, notebooks, links, integrations, docs, and notebook runs."
+    "description": "Deepnote plugin for Claude Code: hosted Deepnote MCP server plus skills for workspace search, notebooks, links, integrations, docs, notebook runs, and schedules."
   },
   "plugins": [
     {
       "name": "deepnote",
       "source": "./plugins/deepnote",
-      "description": "Search Deepnote workspaces, inspect and edit projects and notebooks, manage integrations and project machines, build data apps and Streamlit apps, generate links, read docs, and run notebooks from Claude.",
+      "description": "Search Deepnote workspaces, inspect and edit projects and notebooks, manage integrations and project machines, build data apps and Streamlit apps, generate links, read docs, run notebooks, and manage notebook schedules from Claude.",
       "category": "Data & Analytics",
       "keywords": [
         "deepnote",

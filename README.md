@@ -2,7 +2,7 @@
 
 Use Deepnote from Codex, Claude Code, or other AI agents. This repo serves all Deepnote agent plugins.
 
-The plugin connects the agent to the hosted Deepnote MCP server at `https://deepnote.com/mcp` and ships skills that teach it how to work with Deepnote workspaces, projects, notebooks, integrations, apps, docs, and notebook runs.
+The plugin connects the agent to the hosted Deepnote MCP server at `https://deepnote.com/mcp` and ships skills that teach it how to work with Deepnote workspaces, projects, notebooks, integrations, apps, docs, notebook runs, and schedules.
 
 ## Install
 
@@ -46,7 +46,9 @@ Through the hosted MCP server the agent can:
 - Create and delete projects, notebooks, and blocks; rename or duplicate notebooks; and update or reorder blocks
 - Create, attach, and detach integrations, inspect cached table structure, and map integration usage
 - Read and write small text files in a project, copy files between projects, delete files, and generate canonical project or notebook URLs
-- Start notebook runs, optionally with input values or on a chosen machine type, and read run history, status, errors, and snapshot output
+- Start notebook runs, optionally with input values or on a chosen machine type; read run history, status, errors, and snapshot output; and page through DataFrames that notebooks stored by name
+- List, add, update, and remove recurring notebook schedules with their own timing, names, and input values
+- Create projects with private outputs on, so each person sees only their own results, or give you a link to turn them on for an existing project
 - Choose a project's environment (Docker image), check whether its machine is running and how big it is, start, stop, or restart it, and change its machine type or idle shutdown
 - Read Deepnote docs
 - Build data apps and Streamlit apps, each in a project of its own
@@ -70,7 +72,20 @@ In Claude Code and Codex the agent can also preview a data app's page locally ag
 - `Build a data app that shows weekly signups by country.`
 - `Build a Streamlit app for exploring sales by region.`
 - `Copy utils/helpers.py from this project into my Sales Analysis project.`
+- `List the schedules for this Deepnote notebook.`
+- `Schedule this notebook every weekday at 09:00 Europe/Prague.`
 - `Look up the Deepnote docs for scheduled notebooks.`
+
+## Local `.deepnote` files
+
+This plugin works with projects in your Deepnote Cloud workspace. To let the agent work on `.deepnote` files in your repository, install the open-source [Deepnote CLI](https://github.com/deepnote/deepnote) and its skill:
+
+```bash
+npm install -g @deepnote/cli
+deepnote install-skills
+```
+
+The agent can then write and run notebooks locally, and use `deepnote sync` or `deepnote open` to move them to and from Deepnote Cloud. The two work together: write a notebook locally, then use this plugin to run it, inspect its runs, or build an app on it in your workspace.
 
 ## Repository layout
 
